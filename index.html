@@ -2,210 +2,374 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Menu Memory</title>
 <style>
+  :root {
+    --board: #17211d; --panel: #1f2c27; --line: #33463e;
+    --chalk: #ece6d6; --muted: #9fada5;
+    --brass: #c9a24a; --wine: #a8404c; --ok: #5f9a6e;
+  }
   * { box-sizing: border-box; }
-  body { font-family: system-ui, sans-serif; margin: 0; background: #f4f1ec; color: #222; }
-  header { background: #2b2118; color: #fff; padding: 16px; text-align: center; font-size: 20px; font-weight: 600; }
-  nav { display: flex; background: #3d2f22; }
-  nav button { flex: 1; padding: 12px; border: 0; background: none; color: #ddd; font-size: 15px; cursor: pointer; }
-  nav button.active { background: #c8913a; color: #fff; }
-  main { max-width: 600px; margin: 0 auto; padding: 16px; }
-  .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  input, select { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
-  button.main { width: 100%; padding: 12px; margin-top: 8px; border: 0; border-radius: 8px; background: #c8913a; color: #fff; font-size: 16px; cursor: pointer; }
-  button.small { padding: 6px 10px; border: 0; border-radius: 6px; background: #eee; cursor: pointer; }
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .tag { font-size: 12px; background: #eadfce; padding: 2px 8px; border-radius: 10px; margin-left: 6px; }
-  .big { font-size: 28px; text-align: center; margin: 20px 0; font-weight: 600; }
-  .answer { text-align: center; font-size: 22px; color: #c8913a; min-height: 30px; }
-  .hidden { display: none; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--board); color: var(--chalk); min-height: 100vh;
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; justify-content: space-between; align-items: center;
+           max-width: 560px; margin: 0 auto; padding: 18px 16px 6px; }
+  .brand { font-family: Georgia, "Times New Roman", serif; font-size: 26px; }
+  main { max-width: 560px; margin: 0 auto; padding: 8px 16px 48px; }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); font-size: 14px; }
+
+  nav { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  nav button { flex: 1; padding: 12px 0; background: none; border: 0; border-bottom: 2px solid transparent;
+               color: var(--muted); font-size: 16px; cursor: pointer; }
+  nav button.active { color: var(--chalk); border-bottom-color: var(--brass); }
+
+  input, select { width: 100%; padding: 12px; margin: 6px 0; background: var(--panel); color: var(--chalk);
+                  border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
+  input::placeholder { color: #6f7f77; }
+  .btn { width: 100%; padding: 13px; margin-top: 8px; border: 0; border-radius: 8px; cursor: pointer;
+         background: var(--brass); color: #1b1608; font-size: 16px; font-weight: 600; }
+  .btn.alt { background: transparent; border: 1px solid var(--line); color: var(--chalk); font-weight: 500; }
+  .btn.ok { background: var(--ok); color: #0f1a13; }
+  .btn.no { background: var(--wine); color: var(--chalk); }
+  .link { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 14px; padding: 6px; }
   .two { display: flex; gap: 8px; }
-  .two button { flex: 1; }
-  .good { background: #4a8f5a !important; }
-  .bad { background: #b9503f !important; }
-  .muted { color: #777; font-size: 14px; }
+  .two .btn { flex: 1; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+  #login { padding-top: 40px; text-align: left; }
+  #login h1 { font-family: Georgia, serif; font-weight: 400; font-size: 30px; margin: 0 0 12px; }
+  #login p { color: var(--muted); }
+
+  .item { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+          padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .item .en { font-family: Georgia, serif; font-size: 20px; }
+  .item .tr { color: var(--muted); }
+  .item .cat { font-size: 13px; color: var(--brass); margin-left: 8px; }
+
+  .quizword { font-family: Georgia, serif; font-size: 36px; text-align: center; margin: 28px 0 10px; }
+  .answer { font-family: Georgia, serif; font-size: 24px; text-align: center; color: var(--brass); min-height: 34px; margin-bottom: 8px; }
 </style>
 </head>
 <body>
-<header>Menu Memory</header>
-<nav>
-  <button id="t-add" class="active" onclick="show('add')">Ekle</button>
-  <button id="t-list" onclick="show('list')">Liste</button>
-  <button id="t-quiz" onclick="show('quiz')">Tekrar</button>
-</nav>
+
+<header>
+  <span class="brand">Menu Memory</span>
+  <button id="outBtn" class="link hidden" onclick="logout()">Çıkış</button>
+</header>
+
 <main>
 
-<section id="add">
-  <div class="card">
-    <input id="word" placeholder="İngilizce kelime (ör. muddle)" autocomplete="off">
-    <button class="main" onclick="translate()">Türkçesini getir</button>
+<section id="login">
+  <h1>Menü kelimelerin hesabında kalsın</h1>
+  <p>Google ile giriş yap. Tarayıcı geçmişini silsen ya da cihaz değiştirsen de kelimelerin geri gelir.</p>
+  <button class="btn" onclick="login()">Google ile giriş yap</button>
+  <p id="loginMsg" class="muted"></p>
+</section>
+
+<div id="app" class="hidden">
+  <nav>
+    <button id="t-add" class="active" onclick="show('add')">Ekle</button>
+    <button id="t-list" onclick="show('list')">Liste</button>
+    <button id="t-quiz" onclick="show('quiz')">Tekrar</button>
+  </nav>
+
+  <section id="add">
+    <input id="word" placeholder="İngilizce kelime (ör. muddle)" autocomplete="off" autocapitalize="none">
+    <button class="btn alt" onclick="translate()">Türkçesini getir</button>
     <input id="tr" placeholder="Türkçesi (düzeltebilirsin)">
     <select id="cat">
       <option>İçecek</option><option>Mutfak</option><option>Servis</option><option>Genel</option>
     </select>
-    <button class="main" onclick="save()">Kaydet</button>
+    <button class="btn" onclick="save()">Kaydet</button>
     <p id="msg" class="muted"></p>
-  </div>
-</section>
+  </section>
 
-<section id="list" class="hidden">
-  <input id="search" placeholder="Ara..." oninput="renderList()">
-  <select id="filter" onchange="renderList()">
-    <option value="">Tüm kategoriler</option>
-    <option>İçecek</option><option>Mutfak</option><option>Servis</option><option>Genel</option>
-  </select>
-  <div id="items"></div>
-  <div class="two">
-    <button class="main" onclick="backup()">Yedekle</button>
-    <button class="main" onclick="document.getElementById('file').click()">Geri yükle</button>
-  </div>
-  <input type="file" id="file" class="hidden" accept=".json" onchange="restore(event)">
-</section>
+  <section id="list" class="hidden">
+    <input id="search" placeholder="Ara..." oninput="renderList()">
+    <select id="filter" onchange="renderList()">
+      <option value="">Tüm kategoriler</option>
+      <option>İçecek</option><option>Mutfak</option><option>Servis</option><option>Genel</option>
+    </select>
+    <div id="items"></div>
+    <div class="two">
+      <button class="btn alt" onclick="backup()">Yedekle</button>
+      <button class="btn alt" onclick="document.getElementById('file').click()">Geri yükle</button>
+    </div>
+    <input type="file" id="file" class="hidden" accept=".json" onchange="restore(event)">
+    <p id="listMsg" class="muted"></p>
+  </section>
 
-<section id="quiz" class="hidden">
-  <div class="card">
+  <section id="quiz" class="hidden">
     <select id="qcat" onchange="nextCard()">
       <option value="">Tüm kategoriler</option>
       <option>İçecek</option><option>Mutfak</option><option>Servis</option><option>Genel</option>
     </select>
-    <div class="big" id="qword">-</div>
+    <div class="quizword" id="qword">-</div>
     <div class="answer" id="qans"></div>
-    <button class="main" id="showBtn" onclick="reveal()">Cevabı göster</button>
+    <button class="btn" id="showBtn" onclick="reveal()">Cevabı göster</button>
     <div class="two hidden" id="judge">
-      <button class="main good" onclick="rate(true)">Bildim</button>
-      <button class="main bad" onclick="rate(false)">Bilemedim</button>
+      <button class="btn ok" onclick="rate(true)">Bildim</button>
+      <button class="btn no" onclick="rate(false)">Bilemedim</button>
     </div>
-  </div>
-</section>
+  </section>
+</div>
 
 </main>
 
-<script>
-const KEY = 'menuMemoryWords';
-let words = JSON.parse(localStorage.getItem(KEY) || '[]');
-let current = null;
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+         collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch }
+  from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-function persist() { localStorage.setItem(KEY, JSON.stringify(words)); }
+const firebaseConfig = {
+  apiKey: "AIzaSyDsNYZNbb7HCTORG-fXIK4iRSC7PQVF5n0",
+  authDomain: "menu-memory-berat.firebaseapp.com",
+  projectId: "menu-memory-berat",
+  storageBucket: "menu-memory-berat.firebasestorage.app",
+  messagingSenderId: "1017550562440",
+  appId: "1:1017550562440:web:cc76fd4b60def6b191ab3d"
+};
 
-function show(name) {
-  ['add','list','quiz'].forEach(n => {
-    document.getElementById(n).classList.toggle('hidden', n !== name);
-    document.getElementById('t-' + n).classList.toggle('active', n === name);
-  });
-  if (name === 'list') renderList();
-  if (name === 'quiz') nextCard();
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+});
+
+let uid = null;
+let words = [];
+let view = "add";
+let currentId = null;
+let unsub = null;
+
+const $ = id => document.getElementById(id);
+const say = (id, text) => { $(id).textContent = text; };
+const wordsCol = () => collection(db, "users", uid, "words");
+const wordRef = id => doc(db, "users", uid, "words", id);
+const makeId = en => encodeURIComponent(en.trim().toLowerCase());
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-async function translate() {
-  const w = document.getElementById('word').value.trim();
-  const msg = document.getElementById('msg');
-  if (!w) { msg.textContent = 'Önce bir kelime yaz.'; return; }
-  msg.textContent = 'Çeviriliyor...';
+/* ---------- Giriş / çıkış ---------- */
+async function login() {
+  say("loginMsg", "");
   try {
-    const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(w) + '&langpair=en|tr');
-    const d = await r.json();
-    document.getElementById('tr').value = d.responseData.translatedText;
-    msg.textContent = 'Kontrol et, gerekirse düzelt, sonra kaydet.';
+    await signInWithPopup(auth, new GoogleAuthProvider());
   } catch (e) {
-    msg.textContent = 'Çeviri alınamadı. Türkçesini elle yazabilirsin.';
+    if (e.code === "auth/unauthorized-domain") {
+      say("loginMsg", "Bu adres Firebase'de yetkili değil. Authentication > Settings > Authorized domains kısmına beratguzeell.github.io ekle.");
+    } else if (e.code === "auth/popup-blocked") {
+      say("loginMsg", "Tarayıcı açılır pencereyi engelledi. Bu site için izin ver ve tekrar dene.");
+    } else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") {
+      say("loginMsg", "Giriş yapılamadı: " + (e.code || e.message));
+    }
+  }
+}
+async function logout() { await signOut(auth); }
+
+onAuthStateChanged(auth, user => {
+  if (user) {
+    uid = user.uid;
+    $("login").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("outBtn").classList.remove("hidden");
+    subscribe();
+    migrateLocal();
+  } else {
+    uid = null;
+    if (unsub) { unsub(); unsub = null; }
+    words = [];
+    $("app").classList.add("hidden");
+    $("outBtn").classList.add("hidden");
+    $("login").classList.remove("hidden");
+  }
+});
+
+function subscribe() {
+  if (unsub) unsub();
+  unsub = onSnapshot(wordsCol(), snap => {
+    words = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (view === "list") renderList();
+    if (view === "quiz" && !words.some(w => w.id === currentId)) nextCard();
+  }, err => {
+    say("msg", "Veriler okunamadı: " + (err.code || err.message));
+  });
+}
+
+/* Eski sürümde tarayıcıya kaydedilen kelimeler varsa hesabına taşır */
+async function migrateLocal() {
+  try {
+    const old = JSON.parse(localStorage.getItem("menuMemoryWords") || "[]");
+    if (Array.isArray(old) && old.length) {
+      await writeWords(old);
+      localStorage.removeItem("menuMemoryWords");
+    }
+  } catch (e) { /* sessiz geç */ }
+}
+
+async function writeWords(list) {
+  const clean = list.filter(w => w && w.en && w.tr);
+  for (let i = 0; i < clean.length; i += 400) {
+    const batch = writeBatch(db);
+    clean.slice(i, i + 400).forEach(w => {
+      batch.set(wordRef(makeId(w.en)), {
+        en: String(w.en).trim(), tr: String(w.tr).trim(),
+        cat: w.cat || "Genel", score: Number(w.score) || 0, updated: Date.now()
+      }, { merge: true });
+    });
+    await batch.commit();
+  }
+  return clean.length;
+}
+
+/* ---------- Sekmeler ---------- */
+function show(name) {
+  view = name;
+  ["add", "list", "quiz"].forEach(n => {
+    $(n).classList.toggle("hidden", n !== name);
+    $("t-" + n).classList.toggle("active", n === name);
+  });
+  if (name === "list") renderList();
+  if (name === "quiz") nextCard();
+}
+
+/* ---------- Ekle ---------- */
+async function translate() {
+  const w = $("word").value.trim();
+  if (!w) { say("msg", "Önce bir kelime yaz."); return; }
+  say("msg", "Çeviriliyor...");
+  try {
+    const r = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(w) + "&langpair=en|tr");
+    const d = await r.json();
+    if (Number(d.responseStatus) !== 200 || !d.responseData || !d.responseData.translatedText) throw new Error("limit");
+    $("tr").value = d.responseData.translatedText;
+    say("msg", "Kontrol et, gerekirse düzelt, sonra kaydet.");
+  } catch (e) {
+    say("msg", "Çeviri alınamadı. Türkçesini elle yazabilirsin.");
   }
 }
 
 function save() {
-  const en = document.getElementById('word').value.trim();
-  const tr = document.getElementById('tr').value.trim();
-  const cat = document.getElementById('cat').value;
-  const msg = document.getElementById('msg');
-  if (!en || !tr) { msg.textContent = 'Kelime ve Türkçesi dolu olmalı.'; return; }
-  const exists = words.find(x => x.en.toLowerCase() === en.toLowerCase());
-  if (exists) { exists.tr = tr; exists.cat = cat; msg.textContent = 'Güncellendi.'; }
-  else { words.push({ en, tr, cat, score: 0 }); msg.textContent = 'Kaydedildi.'; }
-  persist();
-  document.getElementById('word').value = '';
-  document.getElementById('tr').value = '';
+  const en = $("word").value.trim();
+  const tr = $("tr").value.trim();
+  const cat = $("cat").value;
+  if (!en || !tr) { say("msg", "Kelime ve Türkçesi dolu olmalı."); return; }
+  const id = makeId(en);
+  const existing = words.find(w => w.id === id);
+  setDoc(wordRef(id), { en, tr, cat, score: existing ? existing.score || 0 : 0, updated: Date.now() }, { merge: true })
+    .catch(e => say("msg", "Kaydedilemedi: " + (e.code || e.message)));
+  say("msg", existing ? "Güncellendi." : "Kaydedildi.");
+  $("word").value = "";
+  $("tr").value = "";
+  $("word").focus();
 }
 
+/* ---------- Liste ---------- */
 function renderList() {
-  const q = document.getElementById('search').value.toLowerCase();
-  const f = document.getElementById('filter').value;
-  const box = document.getElementById('items');
-  const shown = words.filter(w =>
-    (!f || w.cat === f) &&
-    (w.en.toLowerCase().includes(q) || w.tr.toLowerCase().includes(q))
-  ).sort((a, b) => a.en.localeCompare(b.en));
-  box.innerHTML = '';
-  if (!shown.length) { box.innerHTML = '<p class="muted">Kelime yok.</p>'; return; }
+  const q = $("search").value.toLowerCase();
+  const f = $("filter").value;
+  const box = $("items");
+  const shown = words
+    .filter(w => (!f || w.cat === f) && (w.en.toLowerCase().includes(q) || w.tr.toLowerCase().includes(q)))
+    .sort((a, b) => a.en.localeCompare(b.en));
+  box.innerHTML = "";
+  if (!shown.length) {
+    box.innerHTML = '<p class="muted">' + (words.length ? "Eşleşen kelime yok." : "Henüz kelime yok. Ekle sekmesinden başla.") + "</p>";
+    return;
+  }
   shown.forEach(w => {
-    const div = document.createElement('div');
-    div.className = 'card row';
-    div.innerHTML = '<div><b>' + esc(w.en) + '</b><span class="tag">' + esc(w.cat) + '</span><br>' + esc(w.tr) + '</div>';
-    const del = document.createElement('button');
-    del.className = 'small';
-    del.textContent = 'Sil';
-    del.onclick = () => { words = words.filter(x => x !== w); persist(); renderList(); };
-    div.appendChild(del);
-    box.appendChild(div);
+    const row = document.createElement("div");
+    row.className = "item";
+    row.innerHTML = '<div><span class="en">' + esc(w.en) + '</span><span class="cat">' + esc(w.cat) +
+                    '</span><div class="tr">' + esc(w.tr) + "</div></div>";
+    const del = document.createElement("button");
+    del.className = "link";
+    del.textContent = "Sil";
+    del.onclick = () => {
+      if (confirm(w.en + " silinsin mi?")) deleteDoc(wordRef(w.id));
+    };
+    row.appendChild(del);
+    box.appendChild(row);
   });
 }
 
-function esc(s) {
-  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
+/* ---------- Tekrar ---------- */
 function nextCard() {
-  const f = document.getElementById('qcat').value;
+  const f = $("qcat").value;
   const pool = words.filter(w => !f || w.cat === f);
-  document.getElementById('qans').textContent = '';
-  document.getElementById('judge').classList.add('hidden');
-  document.getElementById('showBtn').classList.remove('hidden');
-  if (!pool.length) { current = null; document.getElementById('qword').textContent = 'Önce kelime ekle'; return; }
-  const weights = pool.map(w => Math.max(1, 5 - w.score));
-  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
-  let i = 0;
-  while (r > weights[i]) { r -= weights[i]; i++; }
-  current = pool[i];
-  document.getElementById('qword').textContent = current.en;
+  say("qans", "");
+  $("judge").classList.add("hidden");
+  $("showBtn").classList.remove("hidden");
+  if (!pool.length) { currentId = null; say("qword", "Önce kelime ekle"); return; }
+  // bilemediklerin (düşük skor) daha sık gelir
+  const weights = pool.map(w => Math.max(1, 5 - (w.score || 0)));
+  const total = weights.reduce((a, b) => a + b, 0);
+  let pick = pool[0];
+  for (let tries = 0; tries < 5; tries++) {
+    let r = Math.random() * total, i = 0;
+    while (i < pool.length - 1 && r >= weights[i]) { r -= weights[i]; i++; }
+    pick = pool[i];
+    if (pool.length < 2 || pick.id !== currentId) break;
+  }
+  currentId = pick.id;
+  say("qword", pick.en);
 }
 
 function reveal() {
-  if (!current) return;
-  document.getElementById('qans').textContent = current.tr;
-  document.getElementById('showBtn').classList.add('hidden');
-  document.getElementById('judge').classList.remove('hidden');
+  const w = words.find(x => x.id === currentId);
+  if (!w) return;
+  say("qans", w.tr);
+  $("showBtn").classList.add("hidden");
+  $("judge").classList.remove("hidden");
 }
 
 function rate(ok) {
-  if (!current) return;
-  current.score = ok ? Math.min(5, current.score + 1) : Math.max(0, current.score - 2);
-  persist();
+  const w = words.find(x => x.id === currentId);
+  if (!w) return;
+  const score = ok ? Math.min(5, (w.score || 0) + 1) : Math.max(0, (w.score || 0) - 2);
+  w.score = score;
+  setDoc(wordRef(w.id), { score }, { merge: true });
   nextCard();
 }
 
+/* ---------- Yedek ---------- */
 function backup() {
-  const blob = new Blob([JSON.stringify(words, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
+  const data = words.map(w => ({ en: w.en, tr: w.tr, cat: w.cat, score: w.score || 0 }));
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = 'menu-memory-yedek.json';
+  a.download = "menu-memory-yedek.json";
   a.click();
+  say("listMsg", data.length + " kelime yedeklendi.");
 }
 
 function restore(e) {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try {
       const data = JSON.parse(reader.result);
-      if (!Array.isArray(data)) throw 0;
-      words = data;
-      persist();
-      renderList();
-    } catch (err) { alert('Dosya okunamadı.'); }
+      if (!Array.isArray(data)) throw new Error("format");
+      const n = await writeWords(data);
+      say("listMsg", n + " kelime yüklendi.");
+    } catch (err) {
+      say("listMsg", "Dosya okunamadı.");
+    }
+    e.target.value = "";
   };
   reader.readAsText(file);
 }
+
+Object.assign(window, { login, logout, show, translate, save, renderList, nextCard, reveal, rate, backup, restore });
 </script>
 </body>
 </html>
