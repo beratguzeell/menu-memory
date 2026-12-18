@@ -79,6 +79,7 @@
   <section id="add">
     <input id="word" placeholder="İngilizce kelime (ör. muddle)" autocomplete="off" autocapitalize="none">
     <button class="btn alt" onclick="fetchTr()">Türkçesini getir</button>
+    <button class="link" onclick="openGt()">Gelmezse Google Çeviri'de aç</button>
     <input id="tr" placeholder="Türkçesi (düzeltebilirsin)">
     <select id="cat">
       <option>İçecek</option><option>Mutfak</option><option>Servis</option><option>Genel</option>
@@ -256,7 +257,8 @@ async function fetchTr() {
       return t;
     }],
     ["MyMemory", async () => {
-      const r = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(w) + "&langpair=en|tr");
+      const mail = auth.currentUser && auth.currentUser.email ? "&de=" + encodeURIComponent(auth.currentUser.email) : "";
+      const r = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(w) + "&langpair=en|tr" + mail);
       const d = await r.json();
       const t = d.responseData && d.responseData.translatedText;
       if (Number(d.responseStatus) !== 200 || !t || t.includes("MYMEMORY WARNING")) throw new Error("durum " + d.responseStatus);
@@ -264,7 +266,7 @@ async function fetchTr() {
     }]
   ];
   const errors = [];
-  for (const [name, fn] of sources) {
+  for (const [name, fn] of [sources[1], sources[0]]) {
     try {
       $("tr").value = await fn();
       say("msg", "Kontrol et, gerekirse düzelt, sonra kaydet.");
@@ -274,6 +276,12 @@ async function fetchTr() {
     }
   }
   say("msg", "Çeviri alınamadı (" + errors.join(" | ") + "). Türkçesini elle yazabilirsin.");
+}
+
+function openGt() {
+  const w = $("word").value.trim();
+  if (!w) { say("msg", "Önce bir kelime yaz."); return; }
+  window.open("https://translate.google.com/?sl=en&tl=tr&op=translate&text=" + encodeURIComponent(w), "_blank", "noopener");
 }
 
 function save() {
@@ -388,7 +396,7 @@ function restore(e) {
   reader.readAsText(file);
 }
 
-Object.assign(window, { login, logout, show, fetchTr, save, renderList, nextCard, reveal, rate, backup, restore });
+Object.assign(window, { login, logout, show, fetchTr, openGt, save, renderList, nextCard, reveal, rate, backup, restore });
 </script>
 </body>
 </html>
