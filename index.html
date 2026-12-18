@@ -78,7 +78,7 @@
 
   <section id="add">
     <input id="word" placeholder="İngilizce kelime (ör. muddle)" autocomplete="off" autocapitalize="none">
-    <button class="btn alt" onclick="translate()">Türkçesini getir</button>
+    <button class="btn alt" onclick="fetchTr()">Türkçesini getir</button>
     <input id="tr" placeholder="Türkçesi (düzeltebilirsin)">
     <select id="cat">
       <option>İçecek</option><option>Mutfak</option><option>Servis</option><option>Genel</option>
@@ -242,7 +242,7 @@ function show(name) {
 }
 
 /* ---------- Ekle ---------- */
-async function translate() {
+async function fetchTr() {
   const w = $("word").value.trim();
   if (!w) { say("msg", "Önce bir kelime yaz."); return; }
   say("msg", "Çeviriliyor...");
@@ -369,7 +369,7 @@ function restore(e) {
   reader.readAsText(file);
 }
 
-Object.assign(window, { login, logout, show, translate, save, renderList, nextCard, reveal, rate, backup, restore });
+Object.assign(window, { login, logout, show, fetchTr, save, renderList, nextCard, reveal, rate, backup, restore });
 </script>
 </body>
 </html>
